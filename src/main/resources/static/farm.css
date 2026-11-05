@@ -448,6 +448,14 @@ textarea:focus-visible {
   color: #956f4e;
 }
 
+.rail-message {
+  color: #8a6b3f;
+}
+
+.rail-profile {
+  color: #5d7663;
+}
+
 .world-column {
   min-width: 0;
   min-height: 0;
@@ -519,6 +527,24 @@ textarea:focus-visible {
 
 .soft-button:hover {
   background: #fffdf4;
+}
+
+.message-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #735320;
+  border-color: rgba(151, 105, 38, .18);
+  background: rgba(247, 226, 167, .58);
+}
+
+.message-shortcut:hover {
+  background: rgba(252, 237, 193, .9);
+}
+
+.message-shortcut span {
+  font-family: Georgia, serif;
+  font-size: 14px;
 }
 
 .season-stamp {
@@ -860,7 +886,7 @@ textarea:focus-visible {
   text-shadow: 0 1px 4px rgba(50, 65, 38, .26);
 }
 
-.stage-caption > span:first-child {
+.stage-caption-summary {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -872,6 +898,71 @@ textarea:focus-visible {
   border-radius: 50%;
   background: #f1d577;
   box-shadow: 0 0 0 3px rgba(241, 213, 119, .18);
+}
+
+.stage-caption-tools {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stage-mature-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.harvest-all-button {
+  min-height: 25px;
+  padding: 0 5px 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 235, 160, .42);
+  border-radius: 999px;
+  color: #fff8dc;
+  background: linear-gradient(135deg, rgba(143, 93, 31, .92), rgba(189, 133, 50, .95));
+  box-shadow: 0 4px 12px rgba(73, 48, 18, .2);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  transition: filter .2s ease, opacity .2s ease, transform .2s ease;
+}
+
+.harvest-all-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.harvest-all-button:disabled {
+  opacity: .48;
+  filter: saturate(.5);
+}
+
+.harvest-all-button b {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #6d4b19;
+  background: #fff1bd;
+  font-size: 8px;
+}
+
+.harvest-all-button.is-pending {
+  pointer-events: none;
+}
+
+.harvest-all-button.is-pending span::after {
+  content: "中";
+  display: inline-block;
+  margin-left: 3px;
+  animation: livePulse .8s ease-in-out infinite;
 }
 
 .plot-grid {
@@ -3428,6 +3519,19 @@ textarea:focus-visible {
     right: 3.4%;
     bottom: 66px;
     left: 3.4%;
+  }
+
+  .stage-caption {
+    height: 36px;
+  }
+
+  .stage-mature-hint {
+    display: none;
+  }
+
+  .harvest-all-button {
+    min-height: 24px;
+    padding-left: 8px;
   }
 
   .plot-grid {

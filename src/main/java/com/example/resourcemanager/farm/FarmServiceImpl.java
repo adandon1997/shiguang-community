@@ -107,6 +107,32 @@ public class FarmServiceImpl implements FarmService {
                     INDEX idx_farm_steals_thief (thief_id, created_at)
                 )
                 """);
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS farm_harvests (
+                    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                    owner_id BIGINT NOT NULL,
+                    plot_id BIGINT NOT NULL,
+                    plot_index INT NOT NULL,
+                    crop_code VARCHAR(32) NOT NULL,
+                    crop_name VARCHAR(64) NOT NULL,
+                    quantity INT NOT NULL,
+                    coins INT NOT NULL,
+                    experience INT NOT NULL,
+                    harvested_at BIGINT NOT NULL,
+                    INDEX idx_farm_harvests_owner (owner_id, harvested_at)
+                )
+                """);
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS farm_visits (
+                    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                    owner_id BIGINT NOT NULL,
+                    visitor_id BIGINT NOT NULL,
+                    visit_day VARCHAR(10) NOT NULL,
+                    visited_at BIGINT NOT NULL,
+                    UNIQUE KEY uk_farm_visit_day (owner_id, visitor_id, visit_day),
+                    INDEX idx_farm_visits_owner (owner_id, visited_at)
+                )
+                """);
     }
 
     @Override
@@ -115,6 +141,118 @@ public class FarmServiceImpl implements FarmService {
         FarmUser currentUser = requireUserByUsername(username);
         Profile current = ensureProfile(currentUser);
         return buildFarm(current, current, true);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> farmProfile(String username) {
+        FarmUser currentUser = requireUserByUsername(username);
+        Profile owner = ensureProfile(currentUser);
+        long serverTime = System.currentTimeMillis();
+        List<Map<String, Object>> harvests = harvestHistory(owner.userId());
+        List<Map<String, Object>> stolenFromMe = stealHistory(owner.userId(), true);
+        List<Map<String, Object>> stolenByMe = stealHistory(owner.userId(), false);
+        List<Map<String, Object>> recentVisitors = jdbc.queryForList(
+                """
+                SELECT v.visitor_id, u.username AS visitor_name,
+                       MAX(v.visited_at) AS visited_at,
+                       COUNT(*) AS visit_count
+                  FROM farm_visits v
+                  JOIN resource_users u ON u.id = v.visitor_id
+                 WHERE v.owner_id = ? AND u.enabled = TRUE
+                 GROUP BY v.visitor_id, u.username
+                 ORDER BY visited_at DESC
+                 LIMIT 30
+                """,
+                owner.userId());
+        List<Map<String, Object>> messages = messageHistory(owner.userId());
+
+        Map<String, Object> ownerInfo = new LinkedHashMap<>();
+        ownerInfo.put("id", owner.userId());
+        ownerInfo.put("username", owner.username());
+        ownerInfo.put("level", owner.level());
+        ownerInfo.put("experience", owner.experience());
+        ownerInfo.put("experienceIntoLevel", owner.experience() % EXPERIENCE_PER_LEVEL);
+        ownerInfo.put("experienceForNextLevel", EXPERIENCE_PER_LEVEL);
+        ownerInfo.put(
+                "experienceToNextLevel",
+                EXPERIENCE_PER_LEVEL - owner.experience() % EXPERIENCE_PER_LEVEL);
+        ownerInfo.put("nextLevelExperience", owner.level() * EXPERIENCE_PER_LEVEL);
+        ownerInfo.put("coins", owner.coins());
+        ownerInfo.put("plotCount", owner.plotCount());
+
+        Map<String, Object> statistics = new LinkedHashMap<>();
+        statistics.put("totalHarvests", owner.totalHarvests());
+        statistics.put(
+                "harvestRecords",
+                queryLong(
+                        "SELECT COUNT(*) FROM farm_harvests WHERE owner_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "harvestQuantity",
+                queryLong(
+                        "SELECT COALESCE(SUM(quantity), 0) FROM farm_harvests WHERE owner_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "harvestCoins",
+                queryLong(
+                        "SELECT COALESCE(SUM(coins), 0) FROM farm_harvests WHERE owner_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "stolenFromMe",
+                queryLong(
+                        "SELECT COUNT(*) FROM farm_steals WHERE owner_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "stolenByMe",
+                queryLong(
+                        "SELECT COUNT(*) FROM farm_steals WHERE thief_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "totalVisits",
+                queryLong(
+                        "SELECT COUNT(*) FROM farm_visits WHERE owner_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "uniqueVisitors",
+                queryLong(
+                        "SELECT COUNT(DISTINCT visitor_id) FROM farm_visits WHERE owner_id = ?",
+                        owner.userId()));
+        statistics.put(
+                "todayVisits",
+                queryLong(
+                        """
+                        SELECT COUNT(*)
+                          FROM farm_visits
+                         WHERE owner_id = ? AND visited_at >= ?
+                        """,
+                        owner.userId(),
+                        startOfTodayMillis()));
+        statistics.put(
+                "messages",
+                queryLong(
+                        "SELECT COUNT(*) FROM farm_messages WHERE owner_id = ?",
+                        owner.userId()));
+
+        Map<String, Object> visits = new LinkedHashMap<>();
+        visits.put("total", statistics.get("totalVisits"));
+        visits.put("uniqueVisitors", statistics.get("uniqueVisitors"));
+        visits.put("today", statistics.get("todayVisits"));
+        visits.put("recent", recentVisitors);
+
+        Map<String, Object> steals = new LinkedHashMap<>();
+        steals.put("fromMe", stolenFromMe);
+        steals.put("byMe", stolenByMe);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("owner", ownerInfo);
+        result.put("statistics", statistics);
+        result.put("harvests", harvests);
+        result.put("steals", steals);
+        result.put("visits", visits);
+        result.put("messages", messages);
+        result.put("serverTime", serverTime);
+        return result;
     }
 
     @Override
@@ -128,6 +266,9 @@ public class FarmServiceImpl implements FarmService {
             requireViewableFarm(current.userId(), targetUser);
         }
         Profile owner = ensureProfile(targetUser);
+        if (!self) {
+            recordFarmVisit(owner.userId(), current.userId());
+        }
         return buildFarm(current, owner, self);
     }
 
@@ -241,6 +382,74 @@ public class FarmServiceImpl implements FarmService {
         Profile actor = ensureProfile(currentUser);
         PlotRow plot = lockPlot(plotId);
         requireOwnedPlot(actor, plot);
+        return harvestLockedPlot(actor, plot);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> harvestAll(String username) {
+        FarmUser currentUser = requireUserByUsername(username);
+        Profile actor = ensureProfile(currentUser);
+        List<Long> candidatePlotIds = jdbc.queryForList(
+                """
+                SELECT id
+                  FROM farm_plots
+                 WHERE profile_id = ?
+                   AND crop_code IS NOT NULL
+                 ORDER BY plot_index
+                """,
+                Long.class,
+                actor.id());
+        List<Long> harvestedPlotIds = new ArrayList<>();
+        List<Map<String, Object>> harvests = new ArrayList<>();
+        int totalCoins = 0;
+        int totalExperience = 0;
+        int latestCoins = actor.coins();
+        int latestLevel = actor.level();
+        boolean levelUp = false;
+        for (Long candidatePlotId : candidatePlotIds) {
+            PlotRow plot = lockPlot(candidatePlotId);
+            requireOwnedPlot(actor, plot);
+            CropDefinition crop = requireCrop(plot.cropCode());
+            if (!isMature(plot, crop, System.currentTimeMillis())) {
+                continue;
+            }
+            Map<String, Object> result = harvestLockedPlot(actor, plot);
+            harvestedPlotIds.add(plot.id());
+            harvests.add(result);
+            totalCoins += intValue(result.get("coinsEarned"));
+            totalExperience += intValue(result.get("experienceEarned"));
+            latestCoins = intValue(result.get("coins"));
+            latestLevel = intValue(result.get("level"));
+            levelUp = levelUp || Boolean.TRUE.equals(result.get("levelUp"));
+        }
+        if (harvestedPlotIds.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "没有可以收获的成熟作物");
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("ok", true);
+        result.put(
+                "message",
+                "一键丰收！收获 " + harvestedPlotIds.size() + " 块地，共赚 " + totalCoins + " 金币");
+        result.put("harvestCount", harvestedPlotIds.size());
+        result.put("coinsEarned", totalCoins);
+        result.put("experienceEarned", totalExperience);
+        result.put("coins", latestCoins);
+        result.put("level", latestLevel);
+        result.put("levelUp", levelUp);
+        result.put("plotIds", harvestedPlotIds);
+        result.put("harvests", harvests);
+        return result;
+    }
+
+    /**
+     * 结算一块已经加锁且已确认成熟的自有土地。
+     *
+     * @param actor 当前农场档案
+     * @param plot 已加锁的土地
+     * @return 单块土地的收获结果
+     */
+    private Map<String, Object> harvestLockedPlot(Profile actor, PlotRow plot) {
         if (plot.cropCode() == null || plot.cropCode().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "这块地还没有成熟作物");
         }
@@ -280,6 +489,23 @@ public class FarmServiceImpl implements FarmService {
                 """,
                 now,
                 plot.id());
+        jdbc.update(
+                """
+                INSERT INTO farm_harvests(
+                    owner_id, plot_id, plot_index, crop_code, crop_name,
+                    quantity, coins, experience, harvested_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                actor.userId(),
+                plot.id(),
+                plot.index(),
+                crop.code(),
+                crop.name(),
+                quantity,
+                earnedCoins,
+                crop.xp(),
+                now);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("ok", true);
         result.put("message", "丰收啦！" + crop.name() + "卖出了好价钱");
@@ -443,16 +669,7 @@ public class FarmServiceImpl implements FarmService {
         FarmUser currentUser = requireUserByUsername(username);
         FarmUser target = requireUser(userId);
         requireViewableFarm(currentUser.id(), target);
-        return jdbc.queryForList(
-                """
-                SELECT m.id, m.author_id, u.username AS author_name, m.content, m.created_at
-                  FROM farm_messages m
-                  JOIN resource_users u ON u.id = m.author_id
-                 WHERE m.owner_id = ?
-                 ORDER BY m.id DESC
-                 LIMIT 80
-                """,
-                target.id());
+        return messageHistory(target.id());
     }
 
     @Override
@@ -499,6 +716,81 @@ public class FarmServiceImpl implements FarmService {
         result.put("content", normalizedContent);
         result.put("createdAt", now);
         return result;
+    }
+
+    private List<Map<String, Object>> harvestHistory(long ownerId) {
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                """
+                SELECT id, plot_id, plot_index, crop_code, crop_name,
+                       quantity, coins, experience, harvested_at
+                  FROM farm_harvests
+                 WHERE owner_id = ?
+                 ORDER BY harvested_at DESC, id DESC
+                 LIMIT 80
+                """,
+                ownerId);
+        List<Map<String, Object>> history = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> item = new LinkedHashMap<>(row);
+            CropDefinition crop = CROPS.get(String.valueOf(row.get("crop_code")));
+            item.put(
+                    "accent",
+                    crop == null ? "#cfae67" : crop.accent());
+            history.add(item);
+        }
+        return history;
+    }
+
+    private List<Map<String, Object>> stealHistory(long userId, boolean farmOwner) {
+        String ownerCondition = farmOwner ? "s.owner_id = ?" : "s.thief_id = ?";
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                """
+                SELECT s.id, s.plot_id, s.owner_id,
+                       owner.username AS owner_name,
+                       s.thief_id, thief.username AS thief_name,
+                       s.crop_code, s.coins, s.created_at
+                  FROM farm_steals s
+                  JOIN resource_users owner ON owner.id = s.owner_id
+                  JOIN resource_users thief ON thief.id = s.thief_id
+                 WHERE %s
+                 ORDER BY s.created_at DESC, s.id DESC
+                 LIMIT 80
+                """.formatted(ownerCondition),
+                userId);
+        List<Map<String, Object>> history = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> item = new LinkedHashMap<>(row);
+            CropDefinition crop = CROPS.get(String.valueOf(row.get("crop_code")));
+            item.put("crop_name", crop == null ? row.get("crop_code") : crop.name());
+            item.put("accent", crop == null ? "#cfae67" : crop.accent());
+            history.add(item);
+        }
+        return history;
+    }
+
+    private List<Map<String, Object>> messageHistory(long ownerId) {
+        return jdbc.queryForList(
+                """
+                SELECT m.id, m.author_id, u.username AS author_name, m.content, m.created_at
+                  FROM farm_messages m
+                  JOIN resource_users u ON u.id = m.author_id
+                 WHERE m.owner_id = ?
+                 ORDER BY m.id DESC
+                 LIMIT 80
+                """,
+                ownerId);
+    }
+
+    private void recordFarmVisit(long ownerId, long visitorId) {
+        jdbc.update(
+                """
+                INSERT IGNORE INTO farm_visits(owner_id, visitor_id, visit_day, visited_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                ownerId,
+                visitorId,
+                LocalDate.now(GAME_ZONE).toString(),
+                System.currentTimeMillis());
     }
 
     private Map<String, Object> buildFarm(Profile current, Profile owner, boolean self) {
@@ -1091,6 +1383,11 @@ public class FarmServiceImpl implements FarmService {
             return number.intValue();
         }
         return Integer.parseInt(String.valueOf(value));
+    }
+
+    private long queryLong(String sql, Object... arguments) {
+        Long value = jdbc.queryForObject(sql, Long.class, arguments);
+        return value == null ? 0L : value;
     }
 
     private static Long nullableLong(Object value) {

@@ -33,6 +33,7 @@
       <a href="/forum.html">社区</a>
       <a href="/resources.html">资源库</a>
       <span class="nav-current">开心农场</span>
+      <a href="/farm-profile.html">农场档案</a>
     </nav>
 
     <div class="topbar-actions">
@@ -46,7 +47,7 @@
         <span class="coin-medallion" aria-hidden="true">¥</span>
         <span><small>我的金币</small><strong id="coin-count">—</strong></span>
       </div>
-      <a class="farmer-chip" href="/profile.html" title="管理个人资料">
+      <a class="farmer-chip" href="/farm-profile.html" title="查看农场档案、收获与留言记录">
         <span class="farmer-avatar" id="farmer-avatar">时</span>
         <span class="farmer-chip-copy">
           <strong id="farmer-name">农场主</strong>
@@ -74,10 +75,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M15 15c3 0 5 1.6 5.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span>好友</span>
       </button>
-      <button class="rail-button" type="button" data-panel="messages" title="留言板">
+      <button class="rail-button rail-message" type="button" data-panel="messages" title="查看农场留言板">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span>留言</span>
+        <span>留言板</span>
       </button>
+      <a class="rail-button rail-profile" href="/farm-profile.html" title="查看农场档案和来访记录">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 20c.6-4.2 2.9-6.2 7-6.2s6.4 2 7 6.2M18.5 5.5v5M16 8h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>档案</span>
+      </a>
       <span class="rail-spacer"></span>
       <a class="rail-button rail-home" href="/forum.html" title="返回社区">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4v-9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
@@ -97,6 +102,10 @@
         </div>
         <div class="world-heading-actions">
           <button class="soft-button visit-back" id="visit-back" type="button" hidden>返回我的农场</button>
+          <button class="soft-button message-shortcut" type="button" data-panel="messages">
+            <span aria-hidden="true">✎</span>
+            留言板
+          </button>
           <div class="season-stamp" aria-label="当前季节">
             <span>秋</span>
             <small>丰收季<br>DAY 05</small>
@@ -218,8 +227,20 @@
 
         <div class="plot-stage">
           <div class="stage-caption">
-            <span><i></i><b id="plot-count">6</b> 块土地</span>
-            <span id="mature-hint">点击土地开始照料</span>
+            <span class="stage-caption-summary"><i></i><span><b id="plot-count">6</b> 块土地</span></span>
+            <div class="stage-caption-tools">
+              <span class="stage-mature-hint" id="mature-hint">点击土地开始照料</span>
+              <button
+                class="harvest-all-button"
+                id="harvest-all-button"
+                type="button"
+                data-harvest-all
+                hidden
+              >
+                <span>一键收获</span>
+                <b id="harvest-all-count">0</b>
+              </button>
+            </div>
           </div>
           <div class="plot-grid" id="plot-grid" aria-label="农田地块"></div>
         </div>

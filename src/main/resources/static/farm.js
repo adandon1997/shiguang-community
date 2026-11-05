@@ -15,6 +15,8 @@
     visitBack: $('visit-back'),
     plotCount: $('plot-count'),
     matureHint: $('mature-hint'),
+    harvestAllButton: $('harvest-all-button'),
+    harvestAllCount: $('harvest-all-count'),
     plotGrid: $('plot-grid'),
     worldNoteTitle: $('world-note-title'),
     worldNoteCopy: $('world-note-copy'),
@@ -350,6 +352,14 @@
       : farm.isSelf
         ? '点击土地开始照料'
         : '看看哪块地已经成熟';
+    const matureCount = numberValue(farm.stats?.matureCount);
+    elements.harvestAllButton.hidden = !farm.isSelf;
+    elements.harvestAllButton.disabled = matureCount === 0;
+    elements.harvestAllButton.title = matureCount > 0
+      ? `一键收获 ${matureCount} 块成熟作物`
+      : '暂时没有成熟作物';
+    elements.harvestAllCount.textContent = formatNumber(matureCount);
+    elements.harvestAllCount.hidden = matureCount === 0;
     elements.worldNoteTitle.textContent = numberValue(farm.stats?.matureCount) > 0
       ? (farm.isSelf ? '丰收就在眼前，记得及时收获。' : '成熟作物可以偷，但记得给农场主留一点。')
       : '慢慢来，土地会记住你的用心。';
@@ -1276,6 +1286,19 @@
         renderMessages();
       }
     }
+    if (
+      previousPanel !== nextPanel
+      && nextPanel !== 'actions'
+      && window.matchMedia('(max-width: 720px)').matches
+    ) {
+      window.setTimeout(() => {
+        const activeSection = document.getElementById(`panel-${nextPanel}`);
+        activeSection?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 80);
+    }
   }
 
   function handleApiError(error) {
@@ -1387,6 +1410,47 @@
         { label: '丰收' }
       );
     }
+  }
+
+  async function harvestAllPlots(button) {
+    if (!state.currentFarm?.isSelf) {
+      notify('只能收获自己农场里的作物');
+      return;
+    }
+    const result = await performAction(button, async () => {
+      const response = await postJson('/api/farm/harvest-all', {});
+      state.myCoins = numberValue(response.coins, state.myCoins);
+      await loadDashboard({ preserveSelection: true });
+      return response;
+    });
+    if (result) {
+      switchPanel('actions');
+      const harvestedPlotIds = Array.isArray(result.plotIds) ? result.plotIds : [];
+      if (harvestedPlotIds.length > 0) {
+        window.FarmAnimations?.playHarvest?.(
+          harvestedPlotIds[0],
+          numberValue(result.coinsEarned),
+          { label: `一键丰收 ${formatNumber(result.harvestCount)} 块` }
+        );
+      }
+    }
+  }
+
+  function selectPlot(plotId) {
+    const normalizedId = numberValue(plotId);
+    const plot = (state.currentFarm?.plots || [])
+      .find((item) => numberValue(item.id) === normalizedId);
+    if (!plot) {
+      return;
+    }
+    state.selectedPlotId = normalizedId;
+    elements.plotGrid.querySelectorAll('.plot-card').forEach((card) => {
+      const selected = numberValue(card.dataset.plot) === normalizedId;
+      card.classList.toggle('is-selected', selected);
+      card.setAttribute('aria-pressed', String(selected));
+    });
+    renderActions();
+    window.FarmAnimations?.moveCharacter?.(normalizedId);
   }
 
   async function stealFromPlot(plotId, button) {
@@ -1651,10 +1715,7 @@
       if (!plotButton) {
         return;
       }
-      state.selectedPlotId = numberValue(plotButton.dataset.plot);
-      renderPlotGrid();
-      renderActions();
-      window.FarmAnimations?.moveCharacter?.(state.selectedPlotId);
+      selectPlot(plotButton.dataset.plot);
       if (!state.currentFarm?.isSelf) {
         switchPanel('actions');
       }
@@ -1681,6 +1742,11 @@
       if (harvestButton) {
         event.preventDefault();
         void harvestPlot(harvestButton.dataset.harvestPlot, harvestButton);
+        return;
+      }
+      if (event.target.closest('[data-harvest-all]')) {
+        event.preventDefault();
+        void harvestAllPlots(elements.harvestAllButton);
         return;
       }
       const stealButton = event.target.closest('[data-steal-plot]');

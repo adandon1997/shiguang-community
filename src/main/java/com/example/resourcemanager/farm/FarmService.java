@@ -17,6 +17,14 @@ public interface FarmService {
     Map<String, Object> dashboard(String username);
 
     /**
+     * 查询当前用户的农场个人中心数据。
+     *
+     * @param username 当前登录用户名
+     * @return 农场档案、统计、收获历史、偷菜历史、访问记录和留言
+     */
+    Map<String, Object> farmProfile(String username);
+
+    /**
      * 查询指定用户的农场。
      *
      * @param username 当前登录用户名
@@ -53,6 +61,14 @@ public interface FarmService {
      * @return 收获结果
      */
     Map<String, Object> harvest(String username, long plotId);
+
+    /**
+     * 一键收获当前用户全部成熟作物。
+     *
+     * @param username 当前登录用户名
+     * @return 批量收获数量、金币、经验及等级变化
+     */
+    Map<String, Object> harvestAll(String username);
 
     /**
      * 从已关注的农场偷菜。

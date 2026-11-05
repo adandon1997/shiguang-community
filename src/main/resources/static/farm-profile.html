@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f31">
+  <title>农场档案 | 时光农场</title>
+  <link rel="stylesheet" href="/farm-profile.css">
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/farm-profile.js" defer></script>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="profile-topbar">
+    <a class="farm-brand" href="/forum.html" aria-label="返回时光社区">
+      <span class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path d="M11 30c0-11 8-18 25-20-1 15-8 23-20 23" fill="#f4d27c"/>
+          <path d="M14 35c5-9 11-14 20-19" fill="none" stroke="#1f523e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M9 36c5-2 10-2 15 0-4 5-10 7-15 6z" fill="#a9d47e"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>时光农场</strong>
+        <small>MOMENTS · LITTLE HARVEST</small>
+      </span>
+    </a>
+
+    <nav class="profile-nav" aria-label="农场导航">
+      <a href="/forum.html">社区</a>
+      <a href="/resources.html">资源库</a>
+      <a href="/farm.html">我的农场</a>
+      <a href="#message-board">留言板</a>
+      <span class="nav-current">农场档案</span>
+    </nav>
+
+    <div class="topbar-actions">
+      <a class="account-link" href="/profile.html" title="前往资源中心账号设置">
+        <span aria-hidden="true">⌘</span>
+        资源账号
+      </a>
+      <a class="back-farm-button" href="/farm.html">
+        返回农场
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="profile-shell">
+    <section class="profile-hero" id="profile-hero" hidden>
+      <div class="hero-landscape" aria-hidden="true">
+        <span class="hero-sun"></span>
+        <span class="hero-hill hill-back"></span>
+        <span class="hero-hill hill-front"></span>
+        <span class="hero-field-line line-one"></span>
+        <span class="hero-field-line line-two"></span>
+        <span class="hero-sprout sprout-one"></span>
+        <span class="hero-sprout sprout-two"></span>
+        <span class="hero-sprout sprout-three"></span>
+      </div>
+
+      <div class="hero-identity">
+        <div class="hero-avatar" id="hero-avatar">农</div>
+        <div class="hero-copy">
+          <span class="hero-kicker">FARMER PROFILE · 农场主档案</span>
+          <h1 id="hero-name">正在读取农场档案</h1>
+          <p>这里记录你与土地相处的每一个瞬间。</p>
+          <div class="hero-chips">
+            <span>Lv.<b id="hero-level">1</b></span>
+            <span id="hero-plots">6 块土地</span>
+            <span id="hero-coins">0 金币</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-level-card">
+        <div class="level-card-head">
+          <span>成长经验</span>
+          <strong><b id="hero-experience">0</b> XP</strong>
+        </div>
+        <div class="experience-track" aria-label="当前等级经验进度">
+          <span id="experience-bar"></span>
+        </div>
+        <div class="level-card-foot">
+          <span>本级 <b id="level-experience">0</b> / <b id="level-target">180</b></span>
+          <span>距下一级还差 <b id="next-level-experience">180</b> XP</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stat-grid" id="stat-grid" hidden aria-label="农场统计">
+      <article class="stat-card stat-harvest">
+        <span class="stat-icon">丰</span>
+        <div><small>累计收获</small><strong id="stat-harvests">0</strong><p>次作物收获</p></div>
+      </article>
+      <article class="stat-card stat-visitors">
+        <span class="stat-icon">客</span>
+        <div><small>农场来客</small><strong id="stat-visitors">0</strong><p>位不同访客</p></div>
+      </article>
+      <article class="stat-card stat-stolen">
+        <span class="stat-icon">守</span>
+        <div><small>被偷记录</small><strong id="stat-stolen-from-me">0</strong><p>次菜地被光顾</p></div>
+      </article>
+      <article class="stat-card stat-coins">
+        <span class="stat-icon">金</span>
+        <div><small>收获金币</small><strong id="stat-harvest-coins">0</strong><p>来自作物销售</p></div>
+      </article>
+    </section>
+
+    <div class="profile-layout" id="profile-layout" hidden>
+      <section class="history-card">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">LITTLE HARVEST ARCHIVE</span>
+            <h2>农场时光簿</h2>
+          </div>
+          <span class="record-badge" id="record-badge">最近 80 条</span>
+        </div>
+
+        <div class="history-tabs" role="tablist" aria-label="历史记录分类">
+          <button class="history-tab active" type="button" role="tab" aria-selected="true" data-history-tab="harvests">
+            作物收获
+            <b id="harvest-tab-count">0</b>
+          </button>
+          <button class="history-tab" type="button" role="tab" aria-selected="false" data-history-tab="stolenFromMe">
+            我的菜被偷
+            <b id="stolen-tab-count">0</b>
+          </button>
+          <button class="history-tab" type="button" role="tab" aria-selected="false" data-history-tab="stolenByMe">
+            我偷过的菜
+            <b id="steal-by-me-count">0</b>
+          </button>
+        </div>
+
+        <div class="history-summary" id="history-summary"></div>
+        <div class="history-list" id="history-list" role="tabpanel"></div>
+      </section>
+
+      <aside class="profile-side">
+        <section class="side-card visitor-card">
+          <div class="side-heading">
+            <div>
+              <span class="eyebrow">NEIGHBORS DROPPED BY</span>
+              <h2>最近来访</h2>
+            </div>
+            <span class="today-visits">今日 <b id="today-visits">0</b></span>
+          </div>
+          <div class="visitor-list" id="visitor-list"></div>
+        </section>
+
+        <section class="side-card message-card" id="message-board">
+          <div class="side-heading message-heading">
+            <div>
+              <span class="eyebrow">FARM WALL</span>
+              <h2>农场留言板</h2>
+            </div>
+            <span class="message-unread" id="message-total">0 条</span>
+          </div>
+          <p class="message-intro">给未来的自己留句话，或回应来访的朋友。</p>
+          <form class="message-form" id="message-form">
+            <textarea id="message-input" maxlength="300" rows="3" placeholder="今天的农场真好看，胡萝卜长得不错……" required></textarea>
+            <div class="message-form-footer">
+              <span><b id="message-count">0</b>/300</span>
+              <button type="submit">贴上留言 <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+          <div class="message-list" id="message-list"></div>
+        </section>
+      </aside>
+    </div>
+
+    <section class="profile-loading" id="profile-loading" role="status">
+      <span class="loading-sprout" aria-hidden="true"><i></i><b></b></span>
+      <strong>正在翻开你的农场日记</strong>
+      <p>收获、来客和留言马上就好。</p>
+    </section>
+
+    <section class="profile-error" id="profile-error" hidden>
+      <strong>农场档案暂时没有打开</strong>
+      <p id="profile-error-copy">请稍后刷新重试。</p>
+      <a href="/farm.html">返回农场</a>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

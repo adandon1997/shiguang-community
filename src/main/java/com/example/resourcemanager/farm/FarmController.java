@@ -35,6 +35,17 @@ public class FarmController {
     }
 
     /**
+     * 查询当前用户的农场个人中心。
+     *
+     * @param session 登录会话
+     * @return 农场档案、历史和最近访客
+     */
+    @GetMapping("/profile")
+    public Map<String, Object> farmProfile(HttpSession session) {
+        return farm.farmProfile(username(session));
+    }
+
+    /**
      * 查询指定用户农场。
      *
      * @param session 登录会话
@@ -92,6 +103,17 @@ public class FarmController {
             HttpSession session,
             @PathVariable long plotId) {
         return farm.harvest(username(session), plotId);
+    }
+
+    /**
+     * 一键收获全部成熟作物。
+     *
+     * @param session 登录会话
+     * @return 批量收获结果
+     */
+    @PostMapping("/harvest-all")
+    public Map<String, Object> harvestAll(HttpSession session) {
+        return farm.harvestAll(username(session));
     }
 
     /**
