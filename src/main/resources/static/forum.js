@@ -11,6 +11,18 @@ let session = false;
 let pendingRoute = '';
 let toastTimer;
 
+function syncSessionUi(username = '') {
+  const accountButton = $('header-account-button');
+  if (!accountButton) return;
+  if (session) {
+    accountButton.textContent = username || '我的账号';
+    accountButton.title = '当前账号，点击进入个人中心';
+  } else {
+    accountButton.textContent = '登录 / 注册';
+    accountButton.title = '登录或注册时光社区账号';
+  }
+}
+
 function escapeText(value) {
   const node = document.createElement('span');
   node.textContent = String(value ?? '');
@@ -166,7 +178,14 @@ document.addEventListener('click', async event => {
     const url = new URL(location.href); url.hash = '#topic/' + button.dataset.share;
     try { await navigator.clipboard.writeText(url.href); notice('话题链接已复制'); } catch { notice('请复制地址栏链接'); route('topic', button.dataset.share); }
   } else if (button.matches('[data-all-topics]')) route('topics');
-  else if (button.matches('[data-open-login]')) { pendingRoute = location.hash || '#home'; openLogin(); }
+  else if (button.matches('[data-open-login]')) {
+    if (session) {
+      route('profile');
+      return;
+    }
+    pendingRoute = location.hash || '#home';
+    openLogin();
+  }
   else if (button.matches('[data-register]')) {
     $('dialog-title').textContent = '注册账号';
     $('dialog-fields').innerHTML = '<form id="register-form"><label class="dialog-field">用户名<input name="username" required minlength="3" maxlength="64" autocomplete="username"></label><label class="dialog-field">密码（至少12位）<input name="password" type="password" required minlength="12" maxlength="256" autocomplete="new-password"></label><p id="login-error" role="alert"></p><button class="button button-dark" type="submit">注册</button><button class="button button-light" type="button" data-open-login>返回登录</button></form>';
@@ -181,8 +200,11 @@ document.addEventListener('submit', async event => {
   const values = new FormData(form);
   try {
     if (form.id === 'login-form') {
-      await jsonPost('/api/viewer/login', {username: values.get('username'), password: values.get('password')});
-      session = true; $('dialog').close(); await refreshData();
+      const viewerSession = await jsonPost('/api/viewer/login', {username: values.get('username'), password: values.get('password')});
+      session = true;
+      syncSessionUi(viewerSession.username);
+      $('dialog').close();
+      await refreshData();
       if (pendingRoute) location.hash = pendingRoute;
       await render();
     } else if (form.id === 'register-form') {
@@ -227,6 +249,12 @@ setInterval(() => { if (!document.hidden && !home.hidden && !window.matchMedia('
 document.querySelectorAll('.feed-tab').forEach(tab => tab.addEventListener('click', () => { if (tab.dataset.filter === 'follow') route('follow'); else { document.querySelectorAll('.feed-tab').forEach(item => { item.classList.toggle('active', item === tab); item.setAttribute('aria-selected', String(item === tab)); }); $('post-list').innerHTML = postCards(posts); } }));
 (async () => {
   showSlide();
-  try { session = Boolean((await api('/api/viewer/session')).authenticated); await refreshData(); await render(); }
+  try {
+    const viewerSession = await api('/api/viewer/session');
+    session = Boolean(viewerSession.authenticated);
+    syncSessionUi(viewerSession.username);
+    await refreshData();
+    await render();
+  }
   catch (error) { $('post-list').innerHTML = `<div class="empty-state">${escapeText(error.message)}</div>`; }
 })();

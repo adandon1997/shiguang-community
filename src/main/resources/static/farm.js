@@ -798,6 +798,7 @@
     const plots = farm.plots || [];
     if (!plots.length) {
       elements.plotGrid.innerHTML = '<div class="section-empty">还没有土地，先开垦一块吧。</div>';
+      window.FarmAnimations?.plotsRendered?.();
       return;
     }
     elements.plotGrid.innerHTML = plots.map((plot) => {
@@ -867,6 +868,7 @@
         </button>
       `;
     }).join('');
+    window.FarmAnimations?.plotsRendered?.();
   }
 
   function safeAccent(value) {
@@ -1248,6 +1250,7 @@
     if (!farm) {
       return;
     }
+    const previousPanel = state.activePanel;
     let nextPanel = panel || 'actions';
     if (!farm.isSelf && nextPanel === 'seeds') {
       nextPanel = 'actions';
@@ -1263,6 +1266,9 @@
     document.querySelectorAll('.rail-button[data-panel]').forEach((button) => {
       button.classList.toggle('active', button.dataset.panel === nextPanel);
     });
+    if (previousPanel !== nextPanel) {
+      window.FarmAnimations?.switchPanel?.(nextPanel);
+    }
     if (nextPanel === 'messages') {
       if (load) {
         void loadMessages();
@@ -1278,6 +1284,13 @@
       return;
     }
     notify(error?.message || '操作没有完成，请稍后再试');
+  }
+
+  function runWithSceneTransition(task, options) {
+    const transitionScene = window.FarmAnimations?.transitionScene;
+    return typeof transitionScene === 'function'
+      ? transitionScene(task, options)
+      : task();
   }
 
   async function performAction(button, task) {
@@ -1324,6 +1337,7 @@
     state.selectedPlotId = numberValue(plot.id);
     renderPlotGrid();
     renderActions();
+    window.FarmAnimations?.moveCharacter?.(plot.id);
     const result = await performAction(button, async () => {
       const response = await postJson(
         `/api/farm/plots/${encodeURIComponent(plot.id)}/plant`,
@@ -1335,6 +1349,7 @@
     });
     if (result) {
       switchPanel('actions');
+      window.FarmAnimations?.playPlant?.(plot.id);
     }
   }
 
@@ -1350,6 +1365,7 @@
     });
     if (result) {
       renderAll();
+      window.FarmAnimations?.playCare?.(action, plotId);
     }
   }
 
@@ -1360,12 +1376,16 @@
         {}
       );
       state.myCoins = numberValue(response.coins, state.myCoins);
-      celebrateCoins(numberValue(response.coinsEarned));
       await loadDashboard({ preserveSelection: true });
       return response;
     });
     if (result) {
       switchPanel('actions');
+      window.FarmAnimations?.playHarvest?.(
+        plotId,
+        numberValue(result.coinsEarned),
+        { label: '丰收' }
+      );
     }
   }
 
@@ -1376,12 +1396,16 @@
         {}
       );
       state.myCoins = numberValue(response.coins, state.myCoins);
-      celebrateCoins(numberValue(response.coinsEarned));
       await refreshCurrentFarm({ preserveSelection: true });
       return response;
     });
     if (result) {
       renderAll();
+      window.FarmAnimations?.playHarvest?.(
+        plotId,
+        numberValue(result.coinsEarned),
+        { label: '偷菜成功' }
+      );
     }
   }
 
@@ -1423,9 +1447,18 @@
     if (!targetId) {
       return;
     }
-    const result = await performAction(button, () => loadFarm(targetId, {
-      preserveSelection: false
-    }));
+    const result = await performAction(
+      button,
+      () => runWithSceneTransition(
+        () => loadFarm(targetId, {
+          preserveSelection: false
+        }),
+        {
+          message: '正在走进好友农场',
+          copy: '看看今天谁家的作物熟了'
+        }
+      )
+    );
     if (result) {
       switchPanel('actions');
     }
@@ -1433,7 +1466,13 @@
 
   async function returnHome() {
     try {
-      await loadDashboard({ preserveSelection: false });
+      await runWithSceneTransition(
+        () => loadDashboard({ preserveSelection: false }),
+        {
+          message: '正在回到我的农场',
+          copy: '土地和作物都在等你回来'
+        }
+      );
       switchPanel('actions');
     } catch (error) {
       handleApiError(error);
@@ -1441,6 +1480,12 @@
   }
 
   function celebrateCoins(amount) {
+    if (window.FarmAnimations?.animateCoins) {
+      void window.FarmAnimations.animateCoins(amount, {
+        origin: elements.coinRain
+      });
+      return;
+    }
     const count = Math.max(12, Math.min(30, Math.ceil(numberValue(amount) / 8)));
     elements.coinRain.replaceChildren();
     for (let index = 0; index < count; index += 1) {
@@ -1609,6 +1654,7 @@
       state.selectedPlotId = numberValue(plotButton.dataset.plot);
       renderPlotGrid();
       renderActions();
+      window.FarmAnimations?.moveCharacter?.(state.selectedPlotId);
       if (!state.currentFarm?.isSelf) {
         switchPanel('actions');
       }

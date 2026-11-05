@@ -2802,6 +2802,251 @@ textarea:focus-visible {
   color: #4e755a;
 }
 
+.gsap-enabled .plot-card.is-mature .plot-art {
+  animation: none;
+  will-change: transform;
+}
+
+.farm-animation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.farm-worker {
+  position: absolute;
+  z-index: 19;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 96px;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 8px 7px rgba(43, 49, 28, .24));
+}
+
+.farm-worker-sprite {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.farm-worker-sprite svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.farm-worker-shadow {
+  position: absolute;
+  z-index: -1;
+  right: 9px;
+  bottom: -2px;
+  left: 9px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(44, 45, 24, .28);
+  filter: blur(2px);
+  transform: scaleX(1.05);
+}
+
+.farm-worker.is-walking .farm-worker-shadow {
+  opacity: .68;
+  transform: scaleX(.78);
+}
+
+.farm-worker-leg {
+  will-change: transform;
+}
+
+.farm-worker-tool {
+  transform-origin: 56px 54px;
+}
+
+.farm-worker.is-walking .farm-worker-tool {
+  animation: workerToolSway .32s ease-in-out infinite alternate;
+}
+
+.farm-plot-point {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 239, 161, .88);
+  border-radius: 50%;
+  background: rgba(251, 220, 112, .16);
+  box-shadow: 0 0 0 5px rgba(255, 226, 126, .12), 0 0 18px rgba(255, 218, 98, .7);
+  transform: translate(-50%, -50%);
+}
+
+.farm-lottie-effect {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+.farm-lottie-effect > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.farm-effect-label,
+.farm-harvest-label {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: -2px;
+  min-width: max-content;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 244, 196, .32);
+  border-radius: 20px;
+  color: #fff8dc;
+  background: rgba(35, 69, 48, .8);
+  box-shadow: 0 6px 15px rgba(34, 49, 31, .18);
+  backdrop-filter: blur(8px);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  transform: translateX(-50%);
+}
+
+.farm-effect-fallback {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #6c511e;
+  background: radial-gradient(circle at 35% 30%, #fff7b8, #e6b744 64%, #bb8125);
+  box-shadow: 0 0 0 8px rgba(255, 225, 117, .14), 0 7px 15px rgba(73, 54, 16, .22);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.plant-effect {
+  z-index: 5;
+}
+
+.farm-seed,
+.farm-sprout {
+  position: absolute;
+  display: block;
+  line-height: 1;
+}
+
+.farm-seed {
+  width: 11px;
+  height: 15px;
+  border-radius: 60% 40% 55% 45%;
+  background: linear-gradient(145deg, #bb874d, #6d452c);
+  box-shadow: inset 2px 2px 2px rgba(255, 226, 173, .32);
+  transform: rotate(22deg);
+}
+
+.farm-sprout {
+  color: #5f9a51;
+  font-family: Georgia, serif;
+  font-size: 43px;
+  font-weight: 800;
+  text-shadow: 0 2px rgba(255, 255, 255, .28);
+}
+
+.harvest-effect {
+  z-index: 6;
+}
+
+.farm-harvest-label {
+  bottom: -8px;
+  min-width: max-content;
+  color: #6a4b16;
+  background: rgba(255, 243, 200, .94);
+  border-color: rgba(144, 100, 31, .15);
+  font-family: var(--serif);
+  font-size: 10px;
+}
+
+.farm-flying-coin {
+  position: fixed;
+  z-index: 130;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate(-50%, -50%);
+}
+
+.farm-flying-coin.is-fallback {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #7a550e;
+  background: radial-gradient(circle at 35% 30%, #fff8b8, #e9bd45 60%, #b97c1b);
+  box-shadow: 0 0 0 3px rgba(255, 231, 127, .24), 0 4px 10px rgba(81, 53, 10, .25);
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.farm-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(228, 219, 163, .2), transparent 29%),
+    rgba(20, 48, 35, .76);
+  backdrop-filter: blur(12px);
+}
+
+.farm-loader-card {
+  width: min(300px, 88vw);
+  padding: 20px 24px 22px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 244, 204, .2);
+  border-radius: 24px 24px 24px 8px;
+  color: #fff8df;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .08), transparent),
+    rgba(35, 73, 51, .94);
+  box-shadow: 0 24px 60px rgba(7, 24, 15, .3), inset 0 1px rgba(255, 255, 255, .08);
+}
+
+.farm-loader-lottie {
+  width: 116px;
+  height: 116px;
+  margin-bottom: 2px;
+}
+
+.farm-loader-card strong {
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: .08em;
+}
+
+.farm-loader-card small {
+  color: rgba(255, 247, 219, .52);
+  font-size: 8px;
+  letter-spacing: .06em;
+}
+
+@keyframes workerToolSway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
 @keyframes livePulse {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(.82); opacity: .66; }
@@ -2856,6 +3101,42 @@ textarea:focus-visible {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .farm-worker {
+    width: 52px;
+    height: 80px;
+  }
+
+  .farm-worker-shadow {
+    right: 7px;
+    left: 7px;
+  }
+
+  .farm-lottie-effect.care-effect {
+    width: 86px !important;
+    height: 86px !important;
+  }
+
+  .farm-lottie-effect.harvest-effect {
+    width: 142px !important;
+    height: 122px !important;
+  }
+
+  .farm-effect-label,
+  .farm-harvest-label {
+    font-size: 8px;
+  }
+
+  .farm-loader-card {
+    padding: 15px 18px 18px;
+  }
+
+  .farm-loader-lottie {
+    width: 92px;
+    height: 92px;
   }
 }
 
