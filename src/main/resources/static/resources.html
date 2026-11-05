@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>资源中心</title>
+  <link rel="stylesheet" href="/public.css">
+  <script src="/public.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="资源中心首页"><span class="brand-icon">R</span><span>资源中心<small>RESOURCE LIBRARY</small></span></a>
+      <nav aria-label="主导航"><a class="nav-active" href="#resources">资源浏览</a><a href="/admin.html">后台管理 <span aria-hidden="true">↗</span></a><a href="/profile.html" class="account-link" id="account-link" aria-label="个人中心" hidden><span class="account-avatar" id="header-avatar-fallback">人</span><img class="account-avatar" id="header-avatar" alt="" hidden><span class="account-label">个人中心</span></a><button class="logout" id="logout" type="button" hidden>退出登录</button></nav>
+    </div>
+  </header>
+
+  <section class="viewer-login" id="viewer-login" hidden>
+    <div class="login-panel">
+      <p class="section-kicker">PRIVATE RESOURCE LIBRARY</p>
+      <h1>欢迎来到资源中心</h1>
+      <p class="login-description">输入账号和密码，浏览资源并下载文件。</p>
+      <form id="viewer-login-form">
+        <label for="viewer-username">用户名</label>
+        <input id="viewer-username" autocomplete="username" required>
+        <label for="viewer-password">访问密码</label>
+        <input id="viewer-password" type="password" autocomplete="current-password" required>
+        <button id="viewer-login-button" type="submit">进入资源中心 <span aria-hidden="true">→</span></button>
+        <p id="viewer-login-error" class="login-error" role="alert"></p>
+      </form>
+      <button id="show-register" type="button">注册前台账号</button>
+      <form id="register-form" hidden>
+        <label for="register-username">用户名（3至64位字母、数字或 ._-）</label>
+        <input id="register-username" minlength="3" maxlength="64" autocomplete="username" required>
+        <label for="register-password">密码（至少12位）</label>
+        <input id="register-password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+        <label for="register-confirm">确认密码</label>
+        <input id="register-confirm" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+        <button type="submit">注册账号</button>
+        <p id="register-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+  <main id="viewer-content" hidden>
+    <section class="intro">
+      <div class="intro-inner">
+        <div class="intro-copy"><div class="overline">RESOURCE LIBRARY <span>/</span> 资源中心</div><h1>需要的资源，<br><span>在这里找到。</span></h1><p>浏览目录，搜索并下载需要的文件。</p></div>
+        <form class="search-form" id="search-form" role="search">
+          <label class="sr-only" for="search">搜索资源名称</label>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="输入文件名称搜索" autocomplete="off">
+          <button type="submit">搜索</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="library" id="resources">
+      <div class="section-top"><div><p class="section-kicker">EXPLORE THE LIBRARY</p><h2>浏览资源</h2></div><div class="connection" id="connection" role="status"><span></span>正在连接</div></div>
+      <div class="directory-heading"><span>资源分类</span><small>选择目录查看资源</small></div>
+      <div class="categories" id="categories" aria-label="资源分类"><span class="loading">正在加载目录…</span></div>
+      <div class="results-bar"><div><h3 id="selected-title">全部资源</h3><p id="results-summary">正在加载资源…</p></div><button type="button" id="refresh" aria-label="刷新列表">↻ <span>刷新</span></button></div>
+      <div class="table-wrap"><div class="table-head" aria-hidden="true"><span>文件名称</span><span>所属目录</span><span>文件大小</span><span>上传时间</span><span></span></div><div id="file-list" class="file-list" aria-live="polite"><div class="placeholder">正在加载资源…</div></div></div>
+      <p class="list-note">资源由管理人员整理，点击下载获取文件。</p>
+    </section>
+  </main>
+  <footer id="viewer-footer" hidden><div><span>资源中心</span><span>RESOURCE LIBRARY</span></div></footer>
+</body>
+</html>

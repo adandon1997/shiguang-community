@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f31">
+  <title>时光农场 | 种下今天的好心情</title>
+  <link rel="stylesheet" href="/farm.css">
+  <script src="/farm.js" defer></script>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="farm-topbar">
+    <a class="farm-brand" href="/forum.html" aria-label="返回时光社区">
+      <span class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path d="M11 30c0-11 8-18 25-20-1 15-8 23-20 23" fill="#f4d27c"/>
+          <path d="M14 35c5-9 11-14 20-19" fill="none" stroke="#1f523e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M9 36c5-2 10-2 15 0-4 5-10 7-15 6z" fill="#a9d47e"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>时光农场</strong>
+        <small>MOMENTS · LITTLE HARVEST</small>
+      </span>
+    </a>
+
+    <nav class="farm-nav" aria-label="农场导航">
+      <a href="/forum.html">社区</a>
+      <a href="/resources.html">资源库</a>
+      <span class="nav-current">开心农场</span>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="weather-pill" aria-label="今日天气">
+        <span class="weather-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="4" fill="#efbd4d"/><path d="M14 17h6M11 20h10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span><strong>晴朗</strong><small>适合播种</small></span>
+      </div>
+      <div class="coin-purse" title="我的金币">
+        <span class="coin-medallion" aria-hidden="true">¥</span>
+        <span><small>我的金币</small><strong id="coin-count">—</strong></span>
+      </div>
+      <a class="farmer-chip" href="/profile.html" title="管理个人资料">
+        <span class="farmer-avatar" id="farmer-avatar">时</span>
+        <span class="farmer-chip-copy">
+          <strong id="farmer-name">农场主</strong>
+          <span>Lv.<b id="farmer-level">1</b> <i><em id="farmer-xp"></em></i></span>
+        </span>
+      </a>
+      <button class="round-button" type="button" data-open-help aria-label="查看玩法" title="查看玩法">
+        <span aria-hidden="true">?</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="farm-layout">
+    <aside class="farm-rail" aria-label="农场功能">
+      <span class="rail-caption">农场</span>
+      <button class="rail-button active" type="button" data-panel="actions" title="田地">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-5 5-7 9-7s6 2 9 7M6 13V7m12 6V7M9 10c1-3 2-4 3-4s2 1 3 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>田地</span>
+      </button>
+      <button class="rail-button" type="button" data-panel="seeds" title="种子铺">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6L5 9Zm3 0c0-4 2-6 4-6s4 2 4 6M9 13h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>种子铺</span>
+      </button>
+      <button class="rail-button" type="button" data-panel="friends" title="好友农场">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M15 15c3 0 5 1.6 5.5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>好友</span>
+      </button>
+      <button class="rail-button" type="button" data-panel="messages" title="留言板">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>留言</span>
+      </button>
+      <span class="rail-spacer"></span>
+      <a class="rail-button rail-home" href="/forum.html" title="返回社区">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4v-9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>社区</span>
+      </a>
+    </aside>
+
+    <section class="world-column" aria-label="农场场景">
+      <div class="world-heading">
+        <div>
+          <div class="heading-kicker">
+            <span class="live-dot"></span>
+            <span id="world-kicker">我的小天地</span>
+          </div>
+          <h1 id="world-title">清晨的农场</h1>
+          <p id="world-subtitle">风从麦田吹来，今天也照顾好每一株作物。</p>
+        </div>
+        <div class="world-heading-actions">
+          <button class="soft-button visit-back" id="visit-back" type="button" hidden>返回我的农场</button>
+          <div class="season-stamp" aria-label="当前季节">
+            <span>秋</span>
+            <small>丰收季<br>DAY 05</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="farm-world" id="farm-world">
+        <div class="sky-wash" aria-hidden="true"></div>
+        <div class="sun-disc" aria-hidden="true"></div>
+        <div class="cloud cloud-one" aria-hidden="true"></div>
+        <div class="cloud cloud-two" aria-hidden="true"></div>
+        <div class="bird bird-one" aria-hidden="true">⌄</div>
+        <div class="bird bird-two" aria-hidden="true">⌄</div>
+
+        <svg class="landscape-art" viewBox="0 0 1100 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a8c89a"/>
+              <stop offset="1" stop-color="#7ca77c"/>
+            </linearGradient>
+            <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#86af78"/>
+              <stop offset="1" stop-color="#5f8c63"/>
+            </linearGradient>
+            <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cfb77c"/>
+              <stop offset="1" stop-color="#b69460"/>
+            </linearGradient>
+            <linearGradient id="pond" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a6d2cf"/>
+              <stop offset="1" stop-color="#6faeaa"/>
+            </linearGradient>
+            <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+              <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#244937" flood-opacity=".18"/>
+            </filter>
+          </defs>
+          <path d="M0 248c130-82 235-40 350-62 130-26 231-103 400-37 125 50 216 25 350 72v499H0Z" fill="url(#hillBack)"/>
+          <path d="M0 349c121-85 222-43 333-79 144-47 260-10 372 38 150 67 266-5 395 56v356H0Z" fill="url(#hillFront)"/>
+          <path d="M0 496c174-74 331-54 483-26 198 37 376-51 617 9v241H0Z" fill="url(#earth)"/>
+
+          <g opacity=".38" fill="none" stroke="#e3d59f" stroke-width="9" stroke-linecap="round">
+            <path d="M64 536c131-23 217-12 340 7"/>
+            <path d="M53 574c124-21 234-10 349 8"/>
+            <path d="M686 520c100-9 198-18 312-2"/>
+            <path d="M706 557c100-8 190-13 305-5"/>
+          </g>
+
+          <g filter="url(#softShadow)">
+            <path d="M752 245h190l31 146H734Z" fill="#f6edcf"/>
+            <path d="M734 391h239v111H734Z" fill="#d9bd87"/>
+            <path d="m729 245 119-92 123 92Z" fill="#995744"/>
+            <path d="m752 245 96-74 99 74Z" fill="#b96c54"/>
+            <rect x="839" y="330" width="57" height="172" rx="5" fill="#5f493b"/>
+            <rect x="776" y="301" width="47" height="51" rx="2" fill="#8dbbba" stroke="#f8efd5" stroke-width="6"/>
+            <path d="M799 302v49M777 326h45" stroke="#f8efd5" stroke-width="5"/>
+            <rect x="914" y="300" width="36" height="49" rx="2" fill="#8dbbba" stroke="#f8efd5" stroke-width="5"/>
+            <path d="M932 301v48M915 325h34" stroke="#f8efd5" stroke-width="4"/>
+            <path d="M1009 270v-59h26v76" fill="#d1aa75"/>
+            <path d="M1007 214h31" stroke="#6e4d39" stroke-width="7" stroke-linecap="round"/>
+            <path d="M960 391c11-40 35-61 72-72 27 38 35 71 23 102" fill="#648f5b"/>
+          </g>
+
+          <g fill="#3f7651">
+            <path d="M104 293c35-43 83-61 144-60-20 57-66 88-144 90Z"/>
+            <path d="M115 291c24-26 56-41 94-49" fill="none" stroke="#254e39" stroke-width="5"/>
+            <path d="M237 278c27-36 63-50 108-48-16 44-50 68-108 69Z"/>
+            <path d="M245 276c19-21 42-32 70-39" fill="none" stroke="#254e39" stroke-width="4"/>
+            <rect x="138" y="300" width="15" height="76" rx="6" fill="#704e39"/>
+            <rect x="271" y="286" width="12" height="78" rx="6" fill="#704e39"/>
+          </g>
+
+          <g class="windmill" transform="translate(647 228)">
+            <path d="M12 135 37 6h17l26 129Z" fill="#efe4c5"/>
+            <path d="m37 52 17-8 18 75H29Z" fill="#c7b17e"/>
+            <circle cx="58" cy="25" r="9" fill="#875d41"/>
+            <g stroke="#725b44" stroke-width="6" stroke-linecap="round">
+              <path d="M58 24 11-16"/>
+              <path d="m58 24 57-2"/>
+              <path d="m58 24-29 52"/>
+              <path d="m58 24 22 54"/>
+            </g>
+            <g fill="#f5e9ca">
+              <path d="m11-16 22-1-2 25-20-7Z"/>
+              <path d="m115 22-2 23-23-6 6-19Z"/>
+              <path d="m29 76-17-15 18-15 14 20Z"/>
+              <path d="m80 78 22-8 7 24-26 1Z"/>
+            </g>
+          </g>
+
+          <g transform="translate(48 468)">
+            <ellipse cx="104" cy="72" rx="121" ry="53" fill="url(#pond)"/>
+            <path d="M12 59c42-35 76-23 103-38 29-16 70-3 95 18" fill="none" stroke="#dcebd3" stroke-width="5" opacity=".65"/>
+            <g fill="#477d57">
+              <ellipse cx="55" cy="53" rx="18" ry="7" transform="rotate(-18 55 53)"/>
+              <ellipse cx="146" cy="30" rx="24" ry="8" transform="rotate(8 146 30)"/>
+            </g>
+            <circle cx="164" cy="21" r="7" fill="#f1c0c1"/>
+          </g>
+
+          <g opacity=".6" fill="#f3df9f">
+            <circle cx="384" cy="449" r="3"/>
+            <circle cx="434" cy="423" r="2"/>
+            <circle cx="625" cy="459" r="3"/>
+            <circle cx="682" cy="424" r="2"/>
+            <circle cx="319" cy="475" r="2"/>
+          </g>
+        </svg>
+
+        <div class="fence fence-left" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="fence fence-right" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="scarecrow" aria-hidden="true">
+          <span class="scarecrow-hat"></span>
+          <span class="scarecrow-head"></span>
+          <span class="scarecrow-body"></span>
+          <span class="scarecrow-arm arm-left"></span>
+          <span class="scarecrow-arm arm-right"></span>
+        </div>
+
+        <div class="plot-stage">
+          <div class="stage-caption">
+            <span><i></i><b id="plot-count">6</b> 块土地</span>
+            <span id="mature-hint">点击土地开始照料</span>
+          </div>
+          <div class="plot-grid" id="plot-grid" aria-label="农田地块"></div>
+        </div>
+
+        <div class="world-note">
+          <span class="world-note-mark">✦</span>
+          <span><strong id="world-note-title">慢慢来，土地会记住你的用心。</strong><small id="world-note-copy">浇水、除草和除虫都能让作物更快成熟。</small></span>
+        </div>
+        <div class="coin-rain" id="coin-rain" aria-hidden="true"></div>
+      </div>
+
+      <div class="field-notes">
+        <article class="field-note weather-note">
+          <span class="note-icon sun-symbol" aria-hidden="true"></span>
+          <div><small>今日农情</small><strong>晴朗 · 22℃</strong><p>适合播种，浇水效果更佳</p></div>
+        </article>
+        <article class="field-note">
+          <span class="note-icon harvest-symbol" aria-hidden="true"></span>
+          <div><small>丰收记录</small><strong><b id="total-harvests">0</b> 次收获</strong><p>每一次成熟都值得期待</p></div>
+        </article>
+        <article class="field-note">
+          <span class="note-icon basket-symbol" aria-hidden="true"></span>
+          <div><small>今日偷菜</small><strong><b id="daily-steals">0</b> / <b id="daily-steal-limit">5</b> 次</strong><p>给好友留一点，也给自己一点</p></div>
+        </article>
+        <article class="field-note expand-note">
+          <span class="note-icon soil-symbol" aria-hidden="true"></span>
+          <div><small>农场扩建</small><strong id="expand-label">下一块 600 金币</strong><p id="expand-copy">最多可以拥有12块土地</p></div>
+          <button class="mini-action" id="expand-button" type="button" data-expand>开垦</button>
+        </article>
+      </div>
+    </section>
+
+    <aside class="control-panel" aria-label="农场操作面板">
+      <div class="panel-topline">
+        <span>FARM NOTEBOOK</span>
+        <span class="panel-weather"><i></i> 微风</span>
+      </div>
+      <div class="panel-context">
+        <div>
+          <small id="panel-owner-label">我的农场</small>
+          <h2 id="panel-owner-name">时光农场</h2>
+        </div>
+        <span class="panel-level">Lv.<b id="panel-level">1</b></span>
+      </div>
+
+      <section class="panel-section" id="panel-actions" aria-live="polite"></section>
+
+      <section class="panel-section" id="panel-seeds" hidden>
+        <div class="section-heading">
+          <div><span>SEED MARKET</span><h2>种子铺</h2></div>
+          <span class="section-count">9 种作物</span>
+        </div>
+        <p class="section-intro">选择一块空地，再挑一颗喜欢的种子。等级越高，能种的品种越多。</p>
+        <div class="seed-market" id="seed-market"></div>
+      </section>
+
+      <section class="panel-section" id="panel-friends" hidden>
+        <div class="section-heading">
+          <div><span>NEIGHBORHOOD</span><h2>好友农场</h2></div>
+          <button class="refresh-button" type="button" data-refresh-dashboard aria-label="刷新好友列表">↻</button>
+        </div>
+        <div class="friend-summary">
+          <span>今日还有 <b id="friend-steal-left">5</b> 次偷菜机会</span>
+          <i></i>
+        </div>
+        <div class="friend-list" id="friend-list"></div>
+      </section>
+
+      <section class="panel-section" id="panel-messages" hidden>
+        <div class="section-heading">
+          <div><span>FARM WALL</span><h2>农场留言板</h2></div>
+          <button class="refresh-button" type="button" data-refresh-messages aria-label="刷新留言">↻</button>
+        </div>
+        <p class="section-intro" id="message-owner-intro">给农场主留一句温柔的话吧。</p>
+        <form class="message-form" id="message-form">
+          <textarea id="message-input" maxlength="300" rows="3" placeholder="今天的农场真好看，胡萝卜长得不错……"></textarea>
+          <div class="message-form-footer">
+            <span><b id="message-count">0</b>/300</span>
+            <button type="submit">贴上留言 <span>↗</span></button>
+          </div>
+        </form>
+        <div class="message-list" id="message-list"></div>
+      </section>
+
+      <div class="panel-footer">
+        <span class="footer-leaf" aria-hidden="true">⌁</span>
+        <p>农场进度自动保存在云端<br><small>离开一会儿，作物也会继续长大</small></p>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="help-dialog" id="help-dialog">
+    <button class="dialog-close" type="button" data-close-help aria-label="关闭">×</button>
+    <span class="dialog-eyebrow">HOW TO PLAY</span>
+    <h2>经营一座自己的小农场</h2>
+    <div class="help-grid">
+      <article><span>01</span><strong>播种与照料</strong><p>点击空地选择种子。浇水、除草、除虫会加快成熟，施肥还能让产量提高20%。</p></article>
+      <article><span>02</span><strong>收获换金币</strong><p>作物成熟后即可收获。不同作物收益不同，收获也会积累农场经验。</p></article>
+      <article><span>03</span><strong>扩建土地</strong><p>从6块土地开始，使用金币最多扩建到12块，解锁更多作物。</p></article>
+      <article><span>04</span><strong>拜访好友</strong><p>关注其他农场主后，可以去对方农场帮忙照看、偷成熟作物，并在留言板聊天。</p></article>
+    </div>
+    <button class="help-confirm" type="button" data-close-help>去种点什么</button>
+  </dialog>
+
+  <div class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-backdrop" aria-hidden="true"></div>
+    <div class="auth-card">
+      <a class="auth-brand" href="/forum.html">
+        <span class="brand-emblem">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M11 30c0-11 8-18 25-20-1 15-8 23-20 23" fill="#f4d27c"/>
+            <path d="M14 35c5-9 11-14 20-19" fill="none" stroke="#1f523e" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M9 36c5-2 10-2 15 0-4 5-10 7-15 6z" fill="#a9d47e"/>
+          </svg>
+        </span>
+        <span><strong>时光农场</strong><small>MOMENTS · LITTLE HARVEST</small></span>
+      </a>
+      <div class="auth-illustration" aria-hidden="true">
+        <span class="auth-sun"></span>
+        <span class="auth-hill hill-one"></span>
+        <span class="auth-hill hill-two"></span>
+        <span class="auth-sprout"><i></i><b></b><em></em></span>
+      </div>
+      <span class="auth-kicker">WELCOME BACK TO THE FARM</span>
+      <h1>回来看看，<br>你的作物正在长大。</h1>
+      <p>登录后即可播种、照料、收获，还能拜访好友的农场。</p>
+      <form id="farm-login-form">
+        <label>用户名<input name="username" maxlength="64" autocomplete="username" required></label>
+        <label>密码<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <button type="submit">进入我的农场 <span>↗</span></button>
+      </form>
+      <div class="auth-links">
+        <a href="/forum.html">返回时光社区</a>
+        <span>还没有账号？<a href="/forum.html#home">先去注册</a></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>资源管理后台</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/">RESOURCE <span>LIBRARY</span></a>
+    <div class="header-actions">
+      <a href="/forum.html">访问论坛 ↗</a>
+      <a href="/">访问资源网站 ↗</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="login" id="login-view" hidden>
+      <div class="login-mark">R<span>.</span></div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>管理后台</h1>
+      <p class="muted">输入后台客户账号和密码，进入管理后台。</p>
+      <form id="login-form" class="login-form">
+        <label for="admin-username">后台客户账号</label>
+        <input id="admin-username" autocomplete="username" required>
+        <label for="password">密码</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">登录管理后台 <span>→</span></button>
+        <p id="login-message" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="admin-shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="sidebar-mark">R</span>
+          <div>
+            <strong>管理后台</strong>
+            <small>RESOURCE LIBRARY</small>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="后台功能菜单">
+          <p class="nav-label">工作空间</p>
+          <button class="nav-item active" type="button" data-view="dashboard-view" aria-current="page">
+            <span class="nav-icon">⌂</span>
+            <span>工作台</span>
+          </button>
+          <button class="nav-item" type="button" data-view="reviews-view">
+            <span class="nav-icon">✓</span>
+            <span>内容审核</span>
+            <span class="nav-badge" id="review-badge" hidden>0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="users-view">
+            <span class="nav-icon">人</span>
+            <span>用户管理</span>
+          </button>
+          <button class="nav-item" type="button" data-view="resources-view">
+            <span class="nav-icon">▧</span>
+            <span>资源管理</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <a class="sidebar-link" href="/">查看前台 <span>↗</span></a>
+          <button id="logout" class="sidebar-link" type="button" hidden>退出登录 <span>→</span></button>
+        </div>
+      </aside>
+
+      <div class="admin-main">
+        <div class="topbar">
+          <div>
+            <p class="eyebrow">ADMIN CONSOLE</p>
+            <h1 id="view-title">工作台</h1>
+          </div>
+          <span class="online-status"><i></i> 系统运行中</span>
+        </div>
+
+        <section id="dashboard-view" class="admin-view" aria-labelledby="view-title">
+          <div class="welcome-panel">
+            <div>
+              <p class="eyebrow">OVERVIEW</p>
+              <h2>欢迎回来</h2>
+              <p class="muted">在这里管理客户、审核内容与维护资源文件。</p>
+            </div>
+            <div class="welcome-actions">
+              <button class="outline" type="button" data-open-view="users-view">管理用户</button>
+              <button class="primary" type="button" data-open-view="resources-view">上传资源 <span>→</span></button>
+            </div>
+          </div>
+
+          <div class="summary-grid">
+            <button class="summary-card" type="button" data-open-view="users-view">
+              <span class="summary-icon blue">人</span>
+              <span class="summary-content">
+                <strong id="total-user-count">0</strong>
+                <span>用户总数</span>
+              </span>
+              <span class="summary-arrow">→</span>
+            </button>
+            <button class="summary-card" type="button" data-open-view="reviews-view">
+              <span class="summary-icon amber">!</span>
+              <span class="summary-content">
+                <strong id="pending-topic-count">0</strong>
+                <span>待审核话题</span>
+              </span>
+              <span class="summary-arrow">→</span>
+            </button>
+            <button class="summary-card" type="button" data-open-view="reviews-view">
+              <span class="summary-icon green">文</span>
+              <span class="summary-content">
+                <strong id="pending-post-count">0</strong>
+                <span>待审核文章</span>
+              </span>
+              <span class="summary-arrow">→</span>
+            </button>
+          </div>
+
+          <section class="panel dashboard-help">
+            <div class="panel-head">
+              <div>
+                <h2>快捷说明</h2>
+                <p>用户管理中可以新增前台客户或后台客户，并随时启用、禁用账号。</p>
+              </div>
+            </div>
+            <div class="help-grid">
+              <button type="button" data-open-view="users-view">
+                <strong>用户管理</strong>
+                <span>新增客户、区分客户类型、控制账号状态</span>
+              </button>
+              <button type="button" data-open-view="reviews-view">
+                <strong>内容审核</strong>
+                <span>审核用户提交的话题和文章</span>
+              </button>
+              <button type="button" data-open-view="resources-view">
+                <strong>资源管理</strong>
+                <span>创建目录、上传文件并维护资源库</span>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section id="reviews-view" class="admin-view" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CONTENT REVIEW</p>
+              <h2>内容审核</h2>
+              <p class="muted">审核通过后，内容才会在论坛前台展示。</p>
+            </div>
+            <button class="outline small" type="button" id="forum-refresh">刷新列表</button>
+          </div>
+          <div class="review-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>话题审核</h2>
+                  <p>用户提交的话题需要审核后才能使用。</p>
+                </div>
+                <span class="counter" id="topic-review-count">0</span>
+              </div>
+              <div id="pending-topics" aria-live="polite"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>文章审核</h2>
+                  <p>审核服务不可用时文章保留待审核状态。</p>
+                </div>
+                <span class="counter" id="post-review-count">0</span>
+              </div>
+              <div id="pending-posts" aria-live="polite"></div>
+            </section>
+          </div>
+          <p id="forum-message" class="message" role="status"></p>
+        </section>
+
+        <section id="users-view" class="admin-view" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CUSTOMER MANAGEMENT</p>
+              <h2>用户管理</h2>
+              <p class="muted">新增前台客户或后台客户，并管理账号启用状态。</p>
+            </div>
+          </div>
+          <div class="users-layout">
+            <section class="panel create-user-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>新增客户</h2>
+                  <p>客户创建后可以立即登录对应入口。</p>
+                </div>
+              </div>
+              <form id="user-form" class="stack-form">
+                <div class="field-group">
+                  <label for="new-username">客户账号</label>
+                  <input id="new-username" required minlength="3" maxlength="64" autocomplete="off" placeholder="3 至 64 位字母数字或 ._-">
+                </div>
+                <div class="field-group">
+                  <label for="new-password">初始密码</label>
+                  <input id="new-password" required minlength="12" maxlength="256" type="password" autocomplete="new-password" placeholder="至少 12 位">
+                </div>
+                <div class="field-group">
+                  <label for="new-role">客户类型</label>
+                  <select id="new-role" required>
+                    <option value="viewer">前台客户</option>
+                    <option value="admin">后台客户</option>
+                  </select>
+                </div>
+                <button type="submit" class="primary">创建客户 <span>→</span></button>
+                <p id="user-message" class="message" role="status"></p>
+              </form>
+            </section>
+
+            <section class="panel user-list-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>客户列表 <span class="counter" id="user-count">0</span></h2>
+                  <p>后台客户拥有管理权限，前台客户可登录论坛与个人中心。</p>
+                </div>
+                <button class="outline small" type="button" id="user-refresh">刷新</button>
+              </div>
+              <div id="user-list" class="user-list" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="resources-view" class="admin-view" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">RESOURCE LIBRARY</p>
+              <h2>资源管理</h2>
+              <p class="muted">整理目录、上传和管理文件。</p>
+            </div>
+            <a href="/" class="outline">查看前台 ↗</a>
+          </div>
+          <div class="workspace">
+            <aside class="directories panel">
+              <div class="panel-head">
+                <div>
+                  <h2>资源目录</h2>
+                  <p>选择文件存放位置</p>
+                </div>
+                <span class="counter" id="directory-count">0</span>
+              </div>
+              <form id="directory-form" class="directory-form">
+                <label for="directory-name">创建目录</label>
+                <div class="input-action">
+                  <input id="directory-name" maxlength="80" placeholder="输入目录名称" required>
+                  <button type="submit" aria-label="创建目录">＋</button>
+                </div>
+                <p id="directory-message" class="message" role="status" aria-live="polite"></p>
+              </form>
+              <div id="directories" class="directory-list" aria-label="目录列表"></div>
+            </aside>
+            <div class="content">
+              <section class="upload panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>上传文件</h2>
+                    <p>上传到 <strong id="selected-name">请选择目录</strong></p>
+                  </div>
+                  <span class="eyebrow">UPLOAD</span>
+                </div>
+                <label class="drop" id="drop-zone" for="files">
+                  <span class="upload-symbol">↑</span>
+                  <strong>选择或拖拽文件到这里</strong>
+                  <span id="upload-hint">请先选择目录</span>
+                  <input id="files" type="file" multiple hidden>
+                </label>
+                <div id="selection" class="selection" hidden>
+                  <div>
+                    <strong id="selected-count"></strong>
+                    <button id="clear-files" type="button" class="text-button">清空</button>
+                  </div>
+                  <ul id="selected-files"></ul>
+                </div>
+                <div id="progress" class="progress" hidden>
+                  <div><span>正在上传</span><span id="progress-value">0%</span></div>
+                  <div class="progress-track"><div id="progress-bar"></div></div>
+                </div>
+                <div class="upload-actions">
+                  <p id="upload-message" class="message" role="status" aria-live="polite"></p>
+                  <button class="primary" id="upload-button" type="button" disabled>上传文件 <span>→</span></button>
+                </div>
+              </section>
+              <section class="panel library">
+                <div class="panel-head">
+                  <div>
+                    <h2>目录文件 <span class="counter" id="file-count">0</span></h2>
+                    <p id="file-description">请选择目录</p>
+                  </div>
+                  <button id="refresh" class="outline small" type="button">刷新</button>
+                </div>
+                <div id="file-list" class="file-list" aria-live="polite"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <p id="startup-message" class="startup">正在检查登录状态…</p>
+  </main>
+</body>
+</html>

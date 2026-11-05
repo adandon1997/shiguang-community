@@ -1,0 +1,37 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  datasource:
+    url: ${RESOURCE_DB_URL}
+    username: ${RESOURCE_DB_USER}
+    password: ${RESOURCE_DB_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 200MB
+resource:
+  storage:
+    root: ${RESOURCE_STORAGE_ROOT:./storage}
+    max-bytes: 52428800
+    fastdfs-client-config: ${FASTDFS_CLIENT_CONFIG:/etc/fdfs/client.conf}
+    upload-command: ${FASTDFS_UPLOAD_COMMAND:/usr/bin/fdfs_upload_file}
+    download-command: ${FASTDFS_DOWNLOAD_COMMAND:/usr/bin/fdfs_download_file}
+    delete-command: ${FASTDFS_DELETE_COMMAND:/usr/bin/fdfs_delete_file}
+    categories:
+      images:
+        name: 图片
+        directory: images
+        extensions: [jpg, jpeg, png, gif, webp]
+      documents:
+        name: 文档
+        directory: documents
+        extensions: [pdf, doc, docx, xls, xlsx, txt, md]
+      videos:
+        name: 视频
+        directory: videos
+        extensions: [mp4, mov, webm]
+
+forum:
+  review:
+    blocked-terms: ${FORUM_REVIEW_TERMS:违法,赌博,毒品,色情,诈骗,暴力,恐怖,枪支,代开发票,刷单}

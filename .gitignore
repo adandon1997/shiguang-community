@@ -1,0 +1,39 @@
+# 构建产物
+target/
+*.jar
+*.war
+
+# 本地运行数据
+storage/
+data/
+logs/
+*.log
+
+# 敏感配置与证书
+.env
+.env.*
+!/.env.example
+db-settings
+settings
+rds-password
+*.pem
+*.key
+*.p12
+*.jks
+*.p8
+*.crt
+*.cer
+*.der
+secrets/
+
+# 数据库与系统文件
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp

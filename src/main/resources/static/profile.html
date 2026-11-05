@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人中心 · 资源中心</title>
+  <link rel="stylesheet" href="/public.css">
+  <link rel="stylesheet" href="/profile.css">
+  <script src="/profile.js" defer></script>
+</head>
+<body class="profile-page">
+  <header class="header"><div class="header-inner"><a class="brand" href="/"><span class="brand-icon">R</span><span>资源中心<small>RESOURCE LIBRARY</small></span></a><nav aria-label="主导航"><a href="/">返回资源库</a><a class="nav-active" href="/profile.html">个人中心</a></nav></div></header>
+  <main class="profile-shell" id="profile-content" hidden>
+    <a class="back-link" href="/">← 返回资源库</a>
+    <div class="profile-heading"><p class="section-kicker">ACCOUNT SETTINGS</p><h1>个人中心</h1><p>管理你的个人信息和登录密码。</p></div>
+    <div class="profile-layout">
+      <aside class="profile-summary"><div class="profile-avatar-wrap"><span id="avatar-fallback">人</span><img id="profile-avatar" alt="个人头像" hidden></div><strong id="profile-name">正在加载</strong><span class="profile-role" id="profile-role">前台用户</span></aside>
+      <div class="profile-cards">
+        <section class="profile-card"><div class="card-heading"><div><h2>个人资料</h2><p>你的账号信息和头像</p></div><span>01</span></div><div class="profile-field"><span>用户名</span><strong id="profile-username">—</strong></div><form id="avatar-form" class="profile-form"><label for="avatar-file">更新头像</label><p class="form-hint">支持 JPG、PNG，文件不超过 1 MB。</p><input id="avatar-file" type="file" accept="image/jpeg,image/png" required><button type="submit">保存头像</button><p id="avatar-message" class="form-message" role="status"></p></form></section>
+        <section class="profile-card"><div class="card-heading"><div><h2>登录密码</h2><p>修改后请使用新密码重新登录</p></div><span>02</span></div><form id="password-form" class="profile-form"><label for="old-password">当前密码</label><input id="old-password" type="password" autocomplete="current-password" required><label for="new-password">新密码</label><input id="new-password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required><p class="form-hint">密码长度为 12 至 256 位。</p><button type="submit">更新密码</button><p id="password-message" class="form-message" role="status"></p></form></section>
+      </div>
+    </div>
+  </main>
+  <p class="profile-loading" id="profile-loading" role="status">正在加载个人资料…</p>
+</body>
+</html>

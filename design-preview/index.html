@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfbf8">
+  <title>时光社区 | 分享生活里的小事</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="preview-note">功能预览 · 示例内容保存在当前浏览器，不影响正式网站</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="时光社区首页"><span class="brand-mark">时<span>.</span></span><span>时光社区<small>MOMENTS COMMUNITY</small></span></a>
+      <nav class="desktop-nav" aria-label="主导航"><a class="selected" href="#home">首页</a><a href="#topics" data-page="topics">发现话题</a><a href="#feed" data-page="home">最新分享</a></nav>
+      <div class="top-actions"><button class="text-button" data-page="profile">我的主页</button><button class="text-button desktop-only" data-page="admin">后台预览</button><button class="button button-dark" data-compose><span aria-hidden="true">＋</span> 发布<span class="desktop-only">内容</span></button></div>
+    </div>
+  </header>
+  <main class="layout" id="home">
+    <aside class="sidebar" aria-label="社区导航">
+      <span class="sidebar-label">发现社区</span>
+      <a class="side-link selected" href="#home"><span class="side-icon">⌂</span>首页<span class="side-indicator"></span></a>
+      <a class="side-link" href="#topics" data-page="topics"><span class="side-icon">#</span>话题广场</a>
+      <button class="side-link" data-page="follow"><span class="side-icon">♡</span>我的关注</button>
+      <button class="side-link" data-page="profile"><span class="side-icon">▤</span>我的文章</button>
+      <div class="side-bottom"><div class="side-art"><span>✳</span></div><strong>有想聊的话题？</strong><p>发起一个话题，找到同频的朋友。</p><button data-create>创建话题 <span>↗</span></button></div>
+    </aside>
+    <section class="feed-column">
+      <div class="welcome carousel" aria-roledescription="轮播图" aria-label="社区精选">
+        <div class="carousel-copy"><div class="kicker" id="slide-kicker">记录生活，分享灵感</div><h1 id="slide-title">在这里，<br><em>遇见有趣的故事。</em></h1><p id="slide-description">分享日常、发现话题，让每个想法都有回应。</p><button class="welcome-link" id="slide-link">开始探索 <span>↗</span></button></div>
+        <div class="welcome-art" aria-hidden="true"><span class="art-circle"></span><span class="art-card art-card-one">HELLO<br>THERE<span>✳</span></span><span class="art-card art-card-two">留一点时间<br>给生活 <i>●</i></span><span class="art-spark">✦</span></div>
+        <div class="carousel-dots" id="carousel-dots" aria-label="选择轮播图"></div>
+      </div>
+      <div class="mobile-topics" id="mobile-topics"><div class="section-title"><div><span class="eyebrow">EXPLORE</span><h2>正在聊的话题</h2></div><button class="all-topics-mobile" type="button" data-all-topics>全部话题 ↗</button></div><div class="topic-chips"><button data-topic="生活随手拍"># 生活随手拍</button><button data-topic="我的周末"># 我的周末</button><button data-topic="生活灵感"># 生活灵感</button></div></div>
+      <div class="feed-heading" id="feed"><div><span class="eyebrow">THE COMMUNITY FEED</span><h2>社区动态 <span class="feed-dot">·</span></h2></div><button class="small-link" data-create>＋ 创建话题</button></div>
+      <div class="feed-tabs" role="tablist" aria-label="动态筛选"><button class="feed-tab active" role="tab" aria-selected="true" data-filter="discover">为你推荐</button><button class="feed-tab" role="tab" aria-selected="false" data-filter="latest">最新发布</button><button class="feed-tab" role="tab" aria-selected="false" data-filter="follow">我的关注</button></div>
+      <div id="post-list">
+        <article class="post" data-order="2"><div class="post-author"><button class="avatar avatar-apricot avatar-link" data-user="小满" aria-label="查看小满的主页">小</button><div><button class="author-link" data-user="小满">小满</button><span>生活观察员 · 今天 10:24</span></div><button class="post-more" aria-label="文章更多操作" data-login>···</button></div><h3>第一次去海边，记录阳光和海风</h3><p class="post-excerpt">今天带着相机出门，沿着海岸走了很久。风很轻，海面闪闪发光，生活里这些平凡的瞬间，都值得被认真记录。</p><button class="read-more" data-article>阅读全文 <span>↗</span></button><div class="post-art post-art-sea" role="img" aria-label="海边色彩示意"><div class="art-caption">A LITTLE MOMENT<br><strong>海风和好天气</strong></div><span class="art-sun"></span><span class="art-wave"></span></div><div class="post-tags"><button data-topic="生活随手拍">#生活随手拍</button><button data-topic="我的周末">#我的周末</button></div><div class="post-footer"><div><button data-login>♡ <span>26</span></button><button data-login>◌ <span>8 条讨论</span></button></div><button class="share-post" data-share="生活随手拍">↗ 分享话题</button></div></article>
+        <article class="post" data-order="1"><div class="post-author"><button class="avatar avatar-lilac avatar-link" data-user="木木" aria-label="查看木木的主页">木</button><div><button class="author-link" data-user="木木">木木</button><span>喜欢记录 · 昨天 18:06</span></div><button class="post-more" aria-label="文章更多操作" data-login>···</button></div><h3>那些让人慢下来的小事</h3><p class="post-excerpt">最近开始留意生活中的细节：一杯热茶、窗外的树影，还有和朋友聊到深夜的周末。忙碌之余，也别忘了给自己留一点空白。</p><button class="read-more" data-article>阅读全文 <span>↗</span></button><div class="post-tags"><button data-topic="生活灵感">#生活灵感</button></div><div class="post-footer"><div><button data-login>♡ <span>18</span></button><button data-login>◌ <span>4 条讨论</span></button></div><button class="share-post" data-share="生活灵感">↗ 分享话题</button></div></article>
+      </div><div class="feed-end">你已看到所有示例内容 <span>✳</span></div>
+    </section>
+    <aside class="right-column" id="topics"><section class="side-panel"><div class="side-panel-head"><div><span class="eyebrow">WHAT’S TRENDING</span><h2>热门话题</h2></div><span class="panel-symbol">#</span></div><div class="topic-row"><span class="topic-number">01</span><div><button data-topic="生活随手拍">生活随手拍</button><p>记录生活的细碎瞬间</p></div><button class="follow" data-follow="生活随手拍" aria-label="关注生活随手拍">＋</button></div><div class="topic-row"><span class="topic-number">02</span><div><button data-topic="我的周末">我的周末</button><p>把时间留给喜欢的事</p></div><button class="follow" data-follow="我的周末" aria-label="关注我的周末">＋</button></div><div class="topic-row"><span class="topic-number">03</span><div><button data-topic="生活灵感">生活灵感</button><p>发现日常里的新鲜事</p></div><button class="follow" data-follow="生活灵感" aria-label="关注生活灵感">＋</button></div><button class="all-topics" data-all-topics>探索全部话题 <span>→</span></button></section><section class="community-note"><span class="note-symbol">✳</span><span class="eyebrow">A LITTLE REMINDER</span><h2>每一种分享，<br>都值得被看见。</h2><p>把喜欢的瞬间留在这里，也听听其他人的故事。</p><button data-create>发起一个话题 ↗</button></section><div class="side-footer">时光社区 · 温柔分享，认真生活</div></aside>
+  </main>
+  <section id="dynamic-view" class="dynamic-view" hidden aria-live="polite"></section>
+  <nav class="mobile-nav" aria-label="手机导航"><a class="active" href="#home"><span>⌂</span>首页</a><a href="#topics" data-page="topics"><span>#</span>话题</a><button data-compose><span>＋</span>发布</button><button data-page="profile"><span>○</span>我的</button></nav>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><button class="dialog-close" id="close-dialog" aria-label="关闭">×</button><span class="eyebrow">MOMENTS COMMUNITY</span><h2 id="dialog-title">登录后继续</h2><p id="dialog-description">登录或注册后，即可查看完整内容并参与讨论。</p><div id="dialog-fields"></div><div class="dialog-actions"><button class="button button-dark" id="dialog-confirm">登录 / 注册</button><button class="button button-light" id="dialog-cancel">稍后再说</button></div></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>
